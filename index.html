@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Konnect Insights - AI Powered Omnichannel CX</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #050b1f;
+      --accent: #00f5a0;
+      --accent-2: #00d4ff;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --border: rgba(148,163,184,0.45);
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: radial-gradient(circle at top, #0b1120 0, #020617 55%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 0 0, rgba(0,244,255,0.18), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(59,130,246,0.18), transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(56,189,248,0.12), transparent 55%);
+      z-index: -1;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(to bottom, rgba(2,6,23,0.96), rgba(2,6,23,0.8), transparent);
+      border-bottom: 1px solid rgba(31,41,55,0.9);
+    }
+
+    .nav {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: .55rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .9rem;
+    }
+
+    .logo-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: conic-gradient(from 210deg, var(--accent), var(--accent-2), #6366f1, var(--accent));
+      padding: 2px;
+      box-shadow: 0 0 12px rgba(56,189,248,0.7);
+    }
+
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: radial-gradient(circle at 30% 20%, #f9fafb 0, #020617 60%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: .8rem;
+    }
+
+    .logo span {
+      font-weight: 500;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: .6rem;
+      align-items: center;
+    }
+
+    .lang-switcher {
+      display: inline-flex;
+      background: rgba(15,23,42,0.95);
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      overflow: hidden;
+    }
+
+    .lang-btn {
+      border: none;
+      padding: .18rem .6rem;
+      font-size: .72rem;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(to right, var(--accent), var(--accent-2));
+      color: #020617;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.3rem 1rem 3.2rem;
+    }
+
+    section {
+      margin-bottom: 3rem;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: all .7s cubic-bezier(.16,1,.3,1);
+    }
+
+    section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* HERO */
+
+    .hero {
+      display: grid;
+      gap: 1.7rem;
+      align-items: center;
+    }
+
+    @media (min-width: 880px) {
+      .hero {
+        grid-template-columns: minmax(0,1.5fr) minmax(0,1.2fr);
+      }
+    }
+
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .2rem .6rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.7);
+      background: rgba(15,23,42,0.9);
+      font-size: .72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .hero-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--accent) 0, #16a34a 45%, transparent 100%);
+      box-shadow: 0 0 10px rgba(34,197,94,0.9);
+    }
+
+    .hero-title {
+      margin: .7rem 0 .4rem;
+      font-size: clamp(2.2rem, 4vw, 3rem);
+      line-height: 1.05;
+    }
+
+    .hero-title span {
+      background: linear-gradient(to right, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin: .4rem 0 1.4rem;
+      max-width: 30rem;
+      font-size: .98rem;
+      color: var(--muted);
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .75rem;
+      align-items: center;
+    }
+
+    .hero-btn-main {
+      border-radius: 999px;
+      border: none;
+      padding: .85rem 1.6rem;
+      background: linear-gradient(115deg, var(--accent), var(--accent-2));
+      color: #020617;
+      font-weight: 600;
+      font-size: .96rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .55rem;
+      cursor: pointer;
+      box-shadow: 0 22px 50px rgba(0,212,255,0.6);
+      transition: transform .12s ease, box-shadow .12s ease;
+      text-decoration: none;
+    }
+
+    .hero-btn-main:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 26px 60px rgba(0,212,255,0.75);
+    }
+
+    .hero-btn-main span.icon {
+      font-size: 1.25rem;
+    }
+
+    .hero-btn-secondary {
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      padding: .75rem 1.1rem;
+      background: rgba(15,23,42,0.95);
+      color: var(--muted);
+      font-size: .86rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      text-decoration: none;
+    }
+
+    .hero-chip-row {
+      margin-top: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .45rem;
+      font-size: .75rem;
+      color: var(--muted);
+    }
+
+    .hero-chip {
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.55);
+      background: rgba(15,23,42,0.9);
+    }
+
+    /* Hero visual */
+
+    .hero-visual {
+      position: relative;
+      border-radius: 22px;
+      padding: 1rem;
+      background: radial-gradient(circle at top, rgba(56,189,248,0.2), transparent 55%), linear-gradient(to bottom, rgba(15,23,42,0.96), #020617);
+      border: 1px solid rgba(148,163,184,0.7);
+      box-shadow: 0 24px 70px rgba(15,23,42,0.95);
+      overflow: hidden;
+    }
+
+    .hero-visual-grid {
+      display: grid;
+      grid-template-columns: repeat(2,minmax(0,1fr));
+      gap: .7rem;
+      font-size: .8rem;
+    }
+
+    .hero-card {
+      border-radius: 14px;
+      padding: .6rem .55rem;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(148,163,184,0.6);
+      color: var(--muted);
+    }
+
+    .hero-card-title {
+      font-size: .8rem;
+      margin-bottom: .2rem;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: .25rem;
+    }
+
+    .hero-card-title span.icon {
+      font-size: .95rem;
+    }
+
+    .hero-metric {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: .1rem;
+    }
+
+    .hero-mini {
+      margin-top: .7rem;
+      border-radius: 12px;
+      padding: .55rem .6rem;
+      background: rgba(8,47,73,0.95);
+      border: 1px solid rgba(56,189,248,0.9);
+      font-size: .78rem;
+      display: flex;
+      justify-content: space-between;
+      gap: .6rem;
+      align-items: center;
+    }
+
+    .hero-mini-badge {
+      padding: .15rem .5rem;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.95);
+      font-size: .7rem;
+      color: #e0f2fe;
+    }
+
+    /* GOLDEN CIRCLE */
+
+    .section-title {
+      font-size: 1.7rem;
+      margin-bottom: .3rem;
+    }
+
+    .section-sub {
+      max-width: 30rem;
+      font-size: .9rem;
+      color: var(--muted);
+      margin-top: 0;
+    }
+
+    .circle-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .circle-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+      }
+    }
+
+    .circle-card {
+      border-radius: 18px;
+      padding: 1rem .9rem 1.05rem;
+      background: linear-gradient(to bottom, rgba(15,23,42,0.96), #020617);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 45px rgba(15,23,42,0.9);
+      text-align: left;
+      font-size: .88rem;
+      color: var(--muted);
+    }
+
+    .circle-label {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .16em;
+      color: var(--muted);
+      margin-bottom: .3rem;
+    }
+
+    .circle-card h3 {
+      margin: 0 0 .3rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .circle-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(0,244,255,0.2), transparent 70%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      margin-bottom: .3rem;
+    }
+
+    /* IMPACT */
+
+    .impact-grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .impact-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+      }
+    }
+
+    .impact-card {
+      border-radius: 16px;
+      padding: .9rem .85rem 1rem;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid var(--border);
+      font-size: .86rem;
+      color: var(--muted);
+      box-shadow: 0 18px 45px rgba(15,23,42,0.9);
+    }
+
+    .impact-number {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: .15rem;
+    }
+
+    /* MEETINGS */
+
+    .meetings-section {
+      border-radius: 22px;
+      padding: 1.3rem 1rem 1.4rem;
+      background: rgba(15,23,42,0.98);
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 50px rgba(15,23,42,0.95);
+    }
+
+    .meetings-section h3 {
+      margin: 0 0 .4rem;
+      font-size: 1.1rem;
+    }
+
+    .meetings-section p {
+      margin: 0 0 .8rem;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+
+    .meetings-iframe-container {
+      width: 100%;
+      min-height: 540px;
+    }
+
+    /* FLOATING CTA */
+
+    .floating-cta {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+
+    .floating-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 45px rgba(0,212,255,0.75);
+      cursor: pointer;
+      font-size: 1.3rem;
+      color: #020617;
+    }
+
+    .floating-btn.secondary {
+      background: #25d366;
+      box-shadow: 0 18px 45px rgba(37,211,102,0.8);
+      font-size: 1.4rem;
+    }
+
+    @media (max-width: 480px) {
+      .hero-btn-main {
+        width: 100%;
+        justify-content: center;
+      }
+      .hero-btn-secondary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <div class="logo">
+        <div class="logo-icon"><div class="logo-inner">KI</div></div>
+        <span>Konnect Insights</span>
+      </div>
+      <div class="nav-right">
+        <div class="lang-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+          <button class="lang-btn" data-lang="pt">PT</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="hero" class="hero">
+      <div>
+        <div class="hero-kicker i18n" data-key="hero.kicker">
+          <span class="hero-dot"></span>
+        </div>
+        <h1 class="hero-title i18n" data-key="hero.title"></h1>
+        <p class="hero-sub i18n" data-key="hero.sub"></p>
+
+        <div class="hero-cta-row">
+          <a href="#meetings" class="hero-btn-main">
+            <span class="icon">⚡</span>
+            <span class="i18n" data-key="hero.cta"></span>
+          </a>
+          <a href="https://wa.me/5511954044446" target="_blank" class="hero-btn-secondary">
+            <span>🟢</span>
+            <span class="i18n" data-key="hero.whatsapp"></span>
+          </a>
+        </div>
+
+        <div class="hero-chip-row">
+          <span class="hero-chip i18n" data-key="hero.chip1"></span>
+          <span class="hero-chip i18n" data-key="hero.chip2"></span>
+          <span class="hero-chip i18n" data-key="hero.chip3"></span>
+        </div>
+      </div>
+
+      <aside class="hero-visual" aria-hidden="true">
+        <div class="hero-visual-grid">
+          <div class="hero-card">
+            <div class="hero-card-title">
+              <span class="icon">📣</span>
+              <span class="i18n" data-key="hero.visual.card1.title"></span>
+            </div>
+            <div class="hero-metric">96%</div>
+            <div class="i18n" data-key="hero.visual.card1.text"></div>
+          </div>
+          <div class="hero-card">
+            <div class="hero-card-title">
+              <span class="icon">⚙️</span>
+              <span class="i18n" data-key="hero.visual.card2.title"></span>
+            </div>
+            <div class="hero-metric">8 12</div>
+            <div class="i18n" data-key="hero.visual.card2.text"></div>
+          </div>
+          <div class="hero-card">
+            <div class="hero-card-title">
+              <span class="icon">🤖</span>
+              <span class="i18n" data-key="hero.visual.card3.title"></span>
+            </div>
+            <div class="hero-metric">37x</div>
+            <div class="i18n" data-key="hero.visual.card3.text"></div>
+          </div>
+          <div class="hero-card">
+            <div class="hero-card-title">
+              <span class="icon">🧩</span>
+              <span class="i18n" data-key="hero.visual.card4.title"></span>
+            </div>
+            <div class="hero-metric">1</div>
+            <div class="i18n" data-key="hero.visual.card4.text"></div>
+          </div>
+        </div>
+        <div class="hero-mini">
+          <div class="i18n" data-key="hero.visual.bottom"></div>
+          <div class="hero-mini-badge i18n" data-key="hero.visual.badge"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- GOLDEN CIRCLE -->
+    <section id="circle">
+      <h2 class="section-title i18n" data-key="circle.title"></h2>
+      <p class="section-sub i18n" data-key="circle.sub"></p>
+
+      <div class="circle-grid">
+        <div class="circle-card">
+          <div class="circle-label">WHY</div>
+          <div class="circle-icon">❓</div>
+          <h3 class="i18n" data-key="circle.why.title"></h3>
+          <p class="i18n" data-key="circle.why.text"></p>
+        </div>
+        <div class="circle-card">
+          <div class="circle-label">HOW</div>
+          <div class="circle-icon">🔗</div>
+          <h3 class="i18n" data-key="circle.how.title"></h3>
+          <p class="i18n" data-key="circle.how.text"></p>
+        </div>
+        <div class="circle-card">
+          <div class="circle-label">WHAT</div>
+          <div class="circle-icon">💡</div>
+          <h3 class="i18n" data-key="circle.what.title"></h3>
+          <p class="i18n" data-key="circle.what.text"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPACT -->
+    <section id="impact">
+      <h2 class="section-title i18n" data-key="impact.title"></h2>
+      <p class="section-sub i18n" data-key="impact.sub"></p>
+
+      <div class="impact-grid">
+        <div class="impact-card">
+          <div class="impact-number">37x</div>
+          <div class="i18n" data-key="impact.card1.text"></div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-number">8 12</div>
+          <div class="i18n" data-key="impact.card2.text"></div>
+        </div>
+        <div class="impact-card">
+          <div class="impact-number">1</div>
+          <div class="i18n" data-key="impact.card3.text"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEETINGS -->
+    <section id="meetings">
+      <div class="meetings-section">
+        <h3 class="i18n" data-key="meetings.title"></h3>
+        <p class="i18n" data-key="meetings.sub"></p>
+
+        <!-- Start of Meetings Embed Script -->
+        <div class="meetings-iframe-container" data-src="https://meetings.hubspot.com/reinaldo-prado?embed=true"></div>
+        <script type="text/javascript" src="https://static.hsappstatic.net/MeetingsEmbed/ex/MeetingsEmbedCode.js"></script>
+        <!-- End of Meetings Embed Script -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating CTA -->
+  <div class="floating-cta">
+    <button class="floating-btn" onclick="document.getElementById('meetings').scrollIntoView({behavior:'smooth'})" title="Schedule a meeting">
+      ⚡
+    </button>
+    <a class="floating-btn secondary" href="https://wa.me/5511954044446" target="_blank" title="Chat on WhatsApp">
+      🟢
+    </a>
+  </div>
+
+  <script>
+    const translations = {
+      en: {
+        "hero.kicker": "Stop CX blind spots",
+        "hero.title": "Every customer signal, <span>one connected view</span>",
+        "hero.sub": "Konnect Insights turns posts, comments, reviews and messages into tickets so your team acts before churn and reputational risk grow.",
+        "hero.cta": "Schedule a short demo",
+        "hero.whatsapp": "Talk on WhatsApp",
+        "hero.chip1": "AI powered omnichannel CX",
+        "hero.chip2": "Official Meta, X, Google and Microsoft partner",
+        "hero.chip3": "Built for banks, telco and retail",
+        "hero.visual.card1.title": "Customers decide in public",
+        "hero.visual.card1.text": "People read opinions and responses before choosing a bank or product.",
+        "hero.visual.card2.title": "Vendors replaced",
+        "hero.visual.card2.text": "One stack that takes the role of 8 to 12 different tools.",
+        "hero.visual.card3.title": "Agent performance",
+        "hero.visual.card3.text": "Tickets enriched with context and AI suggestions reach resolution up to 37 times faster.",
+        "hero.visual.card4.title": "Single source of truth",
+        "hero.visual.card4.text": "Social, messaging, email and reviews in one workspace.",
+        "hero.visual.bottom": "Konnect listens to tagged and untagged mentions, then creates smart tickets for your CX teams.",
+        "hero.visual.badge": "From chaos to clear actions",
+
+        "circle.title": "Why, how and what in one look",
+        "circle.sub": "Golden circle view of the problem Konnect Insights solves.",
+        "circle.why.title": "Why",
+        "circle.why.text": "Losing one angry client can trigger many more through friends, family and reviews that no one inside the company sees.",
+        "circle.how.title": "How",
+        "circle.how.text": "We listen to the entire web, enrich with AI and route each case to the right team while keeping the full story together.",
+        "circle.what.title": "What",
+        "circle.what.text": "An AI powered omnichannel CX platform that connects social listening, analytics and engagement in a single place.",
+
+        "impact.title": "Impact at a glance",
+        "impact.sub": "Fewer vendors, faster agents, clearer decisions.",
+        "impact.card1.text": "Agents respond with context, suggested answers and history instead of starting from zero.",
+        "impact.card2.text": "Technology and media costs shrink when many point solutions are replaced.",
+        "impact.card3.text": "Leaders follow one set of CX metrics aligned with sales, risk and product.",
+
+        "meetings.title": "See your own use cases live",
+        "meetings.sub": "Choose a time that works best for you and explore how Konnect Insights can remove blind spots in your customer experience."
+      },
+      es: {
+        "hero.kicker": "Elimina puntos ciegos en CX",
+        "hero.title": "Cada señal del cliente, <span>en una sola vista</span>",
+        "hero.sub": "Konnect Insights transforma posts, comentarios, reseñas y mensajes en tickets para actuar antes de que el churn y el riesgo reputacional crezcan.",
+        "hero.cta": "Agendar demo rápida",
+        "hero.whatsapp": "Hablar por WhatsApp",
+        "hero.chip1": "Plataforma de CX omnicanal con IA",
+        "hero.chip2": "Partner oficial de Meta, X, Google y Microsoft",
+        "hero.chip3": "Pensado para banca, telco y retail",
+        "hero.visual.card1.title": "Las decisiones ocurren en público",
+        "hero.visual.card1.text": "Las personas revisan opiniones y respuestas antes de elegir banco o producto.",
+        "hero.visual.card2.title": "Proveedores consolidados",
+        "hero.visual.card2.text": "Un único stack en lugar de 8 a 12 herramientas separadas.",
+        "hero.visual.card3.title": "Rendimiento del agente",
+        "hero.visual.card3.text": "Tickets con contexto y sugerencias de IA se resuelven hasta 37 veces más rápido.",
+        "hero.visual.card4.title": "Una sola fuente de verdad",
+        "hero.visual.card4.text": "Social, mensajería, email y reseñas en un mismo espacio de trabajo.",
+        "hero.visual.bottom": "Konnect escucha menciones con o sin arroba y las convierte en tickets inteligentes.",
+        "hero.visual.badge": "Del ruido a acciones claras",
+
+        "circle.title": "Por qué, cómo y qué",
+        "circle.sub": "Vista simple del problema que Konnect Insights resuelve.",
+        "circle.why.title": "Why",
+        "circle.why.text": "Un solo cliente insatisfecho puede influenciar a muchos más en canales que el banco no ve.",
+        "circle.how.title": "How",
+        "circle.how.text": "Escuchamos la web, usamos IA para entender intención y enviamos cada caso al equipo correcto.",
+        "circle.what.title": "What",
+        "circle.what.text": "Una plataforma de CX omnicanal con IA que une escucha social, analítica y atención en un solo lugar.",
+
+        "impact.title": "Impacto en segundos",
+        "impact.sub": "Menos herramientas, más velocidad, mejores decisiones.",
+        "impact.card1.text": "Agentes responden con contexto completo y borradores listos.",
+        "impact.card2.text": "Costos de tecnología y medios bajan al consolidar proveedores.",
+        "impact.card3.text": "La dirección mira un conjunto único de métricas de CX conectadas con negocio.",
+
+        "meetings.title": "Mira tus casos de uso en vivo",
+        "meetings.sub": "Elige el horario ideal y revisemos juntos cómo Konnect Insights puede eliminar puntos ciegos en tu experiencia del cliente."
+      },
+      pt: {
+        "hero.kicker": "Chega de ponto cego em CX",
+        "hero.title": "Todo sinal do cliente, <span>em uma só visão</span>",
+        "hero.sub": "A Konnect Insights transforma posts, comentários, reviews e mensagens em tickets para agir antes que o cancelamento e o risco de imagem cresçam.",
+        "hero.cta": "Agendar uma demo rápida",
+        "hero.whatsapp": "Falar no WhatsApp",
+        "hero.chip1": "Plataforma de CX omnichannel com IA",
+        "hero.chip2": "Parceiro oficial Meta, X, Google e Microsoft",
+        "hero.chip3": "Pensada para bancos, telco e varejo",
+        "hero.visual.card1.title": "Decisão acontece em público",
+        "hero.visual.card1.text": "As pessoas leem opiniões e respostas antes de escolher banco ou produto.",
+        "hero.visual.card2.title": "Fornecedores a menos",
+        "hero.visual.card2.text": "Um único stack no lugar de 8 a 12 ferramentas.",
+        "hero.visual.card3.title": "Performance dos agentes",
+        "hero.visual.card3.text": "Tickets com contexto e sugestão de resposta chegam à solução até 37 vezes mais rápido.",
+        "hero.visual.card4.title": "Uma fonte de verdade",
+        "hero.visual.card4.text": "Social, mensageria, e mail e reviews em um só ambiente.",
+        "hero.visual.bottom": "A Konnect escuta menções com ou sem arroba e cria tickets inteligentes para os times certos.",
+        "hero.visual.badge": "Do caos para ações claras",
+
+        "circle.title": "Por que, como e o que",
+        "circle.sub": "Leitura simples do problema que a Konnect Insights resolve.",
+        "circle.why.title": "Why",
+        "circle.why.text": "Um único cliente insatisfeito pode gerar muitos outros por influência e reputação digital.",
+        "circle.how.title": "How",
+        "circle.how.text": "Escutamos toda a jornada digital, usamos IA para entender intenção e roteamos cada caso com contexto.",
+        "circle.what.title": "What",
+        "circle.what.text": "Uma plataforma de CX com IA que une social listening, analytics e atendimento em um lugar só.",
+
+        "impact.title": "Impacto em poucos números",
+        "impact.sub": "Menos ferramentas, mais velocidade e decisões melhores.",
+        "impact.card1.text": "Agentes atendem com contexto completo e rascunhos prontos.",
+        "impact.card2.text": "Custos de tecnologia e mídia caem com a consolidação de fornecedores.",
+        "impact.card3.text": "Liderança acompanha um conjunto único de métricas ligadas ao negócio.",
+
+        "meetings.title": "Veja seus casos de uso na prática",
+        "meetings.sub": "Escolha o melhor horário e vamos explorar como a Konnect Insights pode eliminar pontos cegos na experiência do seu cliente."
+      }
+    };
+
+    function applyTranslations(lang) {
+      const dict = translations[lang] || translations.en;
+      document.documentElement.lang = lang;
+      document.querySelectorAll(".i18n").forEach(el => {
+        const key = el.dataset.key;
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+    }
+
+    // Language detection
+    const browserLang = (navigator.language || navigator.userLanguage || "en").slice(0,2);
+    let initialLang = "en";
+    if (browserLang === "es") initialLang = "es";
+    if (browserLang === "pt") initialLang = "pt";
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const lang = btn.dataset.lang;
+        document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyTranslations(lang);
+      });
+    });
+
+    // Intersection animations
+    const observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(e => {
+          if (e.isIntersecting) {
+            e.target.classList.add("visible");
+            observer.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    document.querySelectorAll("section").forEach(sec => observer.observe(sec));
+
+    // Initialize
+    document.querySelector(`.lang-btn[data-lang="${initialLang}"]`).classList.add("active");
+    applyTranslations(initialLang);
+  </script>
+</body>
+</html>
